@@ -9,11 +9,12 @@
     :root {
       --bg: #0f172a;
       --card: #1e293b;
-      --card-hover: #273549;
+      --card-elevated: #243247;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --success: #22c55e;
+      --gold: #facc15;
       --danger: #ef4444;
       --border: #334155;
     }
@@ -29,7 +30,7 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 16px 40px;
+      padding: 20px 16px 48px;
       display: flex;
       justify-content: center;
     }
@@ -40,6 +41,10 @@
     }
 
     header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
       margin-bottom: 18px;
     }
 
@@ -51,8 +56,88 @@
 
     .subtitle {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       margin-top: 4px;
+    }
+
+    .streak-pill {
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      color: var(--gold);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      margin-top: 4px;
+    }
+
+    .achievement-card {
+      display: none;
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(56, 189, 248, 0.14));
+      border: 1px solid rgba(34, 197, 94, 0.45);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      animation: popIn 0.3s ease;
+    }
+
+    .achievement-card.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .ach-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ach-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #4ade80;
+    }
+
+    .ach-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: #ffffff;
+    }
+
+    .ach-desc {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .ach-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
     }
 
     .progress-card {
@@ -71,9 +156,14 @@
     }
 
     .percent {
-      font-size: 1.5rem;
+      font-size: 1.55rem;
       font-weight: 700;
       color: var(--accent);
+      transition: color 0.25s ease;
+    }
+
+    .percent.complete {
+      color: var(--success);
     }
 
     .count {
@@ -189,26 +279,53 @@
     .footer-actions {
       margin-top: 18px;
       display: flex;
-      justify-content: flex-end;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
-    .reset-btn {
+    .action-btn {
       background: transparent;
       border: 1px solid var(--border);
       color: var(--muted);
       padding: 8px 12px;
       border-radius: 8px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
+    }
+
+    .action-btn:hover {
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    .notice {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1>Saeed's Focus</h1>
-      <p class="subtitle">Stay locked in on today's priorities</p>
+      <div>
+        <h1>Saeed's Focus</h1>
+        <p class="subtitle" id="dateSub">Stay locked in on today's priorities</p>
+      </div>
+      <div class="streak-pill" id="streakBadge">🔥 0d streak</div>
     </header>
+
+    <section class="achievement-card" id="achievementCard">
+      <div class="ach-top">
+        <span class="ach-badge">🏆 100% Unlocked</span>
+        <button type="button" class="ach-btn" id="replayAchBtn">Replay</button>
+      </div>
+      <div class="ach-title" id="achTitle">Full Focus Achieved!</div>
+      <p class="ach-desc" id="achDesc">Every single task on your list is completed for today. Discipline beats mood.</p>
+    </section>
 
     <section class="progress-card">
       <div class="progress-top">
@@ -228,12 +345,17 @@
     <section class="task-list" id="taskList"></section>
 
     <div class="footer-actions">
-      <button type="button" class="reset-btn" id="resetBtn">Reset defaults</button>
+      <button type="button" class="action-btn" id="uncheckAllBtn">Uncheck today</button>
+      <button type="button" class="action-btn" id="resetBtn">Reset defaults</button>
     </div>
+
+    <p class="notice" id="autoResetInfo">Auto-resets every new day at midnight</p>
   </div>
 
   <script>
-    const STORAGE_KEY = "saeed_focus_tasks_v1";
+    const STORAGE_KEY = "saeed_focus_state_v2";
+    const LEGACY_KEY = "saeed_focus_tasks_v1";
+
     const DEFAULT_TASKS = [
       { id: 1, text: "Deep work session (1 hour)", done: false },
       { id: 2, text: "Workout / physical movement", done: false },
@@ -242,31 +364,144 @@
       { id: 5, text: "Plan tomorrow before sleep", done: false }
     ];
 
-    let tasks = loadTasks();
-
-    function loadTasks() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) return JSON.parse(saved);
-      } catch (e) {}
-      return structuredClone ? structuredClone(DEFAULT_TASKS) : JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    function getTodayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function saveTasks() {
+    function getYesterdayKey() {
+      const yDate = new Date();
+      yDate.setDate(yDate.getDate() - 1);
+      const y = yDate.getFullYear();
+      const m = String(yDate.getMonth() + 1).padStart(2, "0");
+      const d = String(yDate.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function cloneDefaults() {
+      return JSON.parse(JSON.stringify(DEFAULT_TASKS));
+    }
+
+    function loadState() {
+      const today = getTodayKey();
+      const yesterday = getYesterdayKey();
+
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          let tasks = Array.isArray(parsed.tasks) && parsed.tasks.length ? parsed.tasks : cloneDefaults();
+          let streak = Number.isFinite(parsed.streak) ? parsed.streak : 0;
+          let unlockedToday = Boolean(parsed.unlockedToday);
+
+          if (parsed.lastDate && parsed.lastDate !== today) {
+            const previousAllDone = tasks.length > 0 && tasks.every((t) => t.done);
+            if (previousAllDone && parsed.lastDate === yesterday) {
+              streak += 1;
+            } else if (!previousAllDone) {
+              streak = 0;
+            }
+            tasks = tasks.map((t) => ({ ...t, done: false }));
+            unlockedToday = false;
+          }
+
+          return {
+            lastDate: today,
+            streak,
+            unlockedToday,
+            tasks
+          };
+        }
+
+        // Migrate old v1 tasks if present
+        const legacyRaw = localStorage.getItem(LEGACY_KEY);
+        if (legacyRaw) {
+          const legacyTasks = JSON.parse(legacyRaw);
+          if (Array.isArray(legacyTasks) && legacyTasks.length) {
+            return {
+              lastDate: today,
+              streak: 0,
+              unlockedToday: false,
+              tasks: legacyTasks
+            };
+          }
+        }
       } catch (e) {}
+
+      return {
+        lastDate: today,
+        streak: 0,
+        unlockedToday: false,
+        tasks: cloneDefaults()
+      };
+    }
+
+    let state = loadState();
+    let wasAlready100 = state.tasks.length > 0 && state.tasks.every((t) => t.done);
+
+    function saveState() {
+      state.lastDate = getTodayKey();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function triggerAchievement(isFreshUnlock) {
+      const card = document.getElementById("achievementCard");
+      const titleEl = document.getElementById("achTitle");
+      const descEl = document.getElementById("achDesc");
+
+      const currentStreak = state.streak + (state.unlockedToday ? 0 : 1);
+      if (isFreshUnlock) {
+        state.unlockedToday = true;
+        saveState();
+      }
+
+      titleEl.textContent = currentStreak > 1
+        ? `100% Done — ${currentStreak} Days Locked In!`
+        : "100% Complete — Mission Accomplished!";
+
+      descEl.textContent = currentStreak > 1
+        ? `You cleared every single task today and kept a ${currentStreak}-day streak alive.`
+        : "Every task on your list is checked off for today. Keep that momentum going.";
+
+      card.classList.remove("show");
+      void card.offsetWidth;
+      card.classList.add("show");
     }
 
     function render() {
+      // Check if date changed while tab/app stayed open
+      if (state.lastDate !== getTodayKey()) {
+        state = loadState();
+        wasAlready100 = false;
+        saveState();
+      }
+
       const listEl = document.getElementById("taskList");
       const percentEl = document.getElementById("percentText");
       const countEl = document.getElementById("countText");
       const barEl = document.getElementById("progressBar");
+      const streakBadge = document.getElementById("streakBadge");
+      const dateSub = document.getElementById("dateSub");
+      const achCard = document.getElementById("achievementCard");
+
+      const displayDate = new Date().toLocaleDateString("en-IN", {
+        weekday: "short",
+        day: "numeric",
+        month: "short"
+      });
+      dateSub.textContent = `${displayDate} • Stay locked in on today's priorities`;
+
+      const displayStreak = state.streak + (state.unlockedToday ? 1 : 0);
+      streakBadge.textContent = `🔥 ${displayStreak}d streak`;
 
       listEl.innerHTML = "";
 
-      tasks.forEach((task) => {
+      state.tasks.forEach((task) => {
         const item = document.createElement("div");
         item.className = "task-item";
 
@@ -278,8 +513,14 @@
         cb.checked = task.done;
         cb.addEventListener("change", () => {
           task.done = cb.checked;
-          saveTasks();
+          const nowAllDone = state.tasks.length > 0 && state.tasks.every((t) => t.done);
+          const freshUnlock = nowAllDone && !wasAlready100;
+          wasAlready100 = nowAllDone;
+          saveState();
           render();
+          if (freshUnlock) {
+            triggerAchievement(true);
+          }
         });
 
         const span = document.createElement("span");
@@ -295,8 +536,9 @@
         delBtn.textContent = "✕";
         delBtn.title = "Delete task";
         delBtn.addEventListener("click", () => {
-          tasks = tasks.filter((t) => t.id !== task.id);
-          saveTasks();
+          state.tasks = state.tasks.filter((t) => t.id !== task.id);
+          wasAlready100 = state.tasks.length > 0 && state.tasks.every((t) => t.done);
+          saveState();
           render();
         });
 
@@ -305,13 +547,21 @@
         listEl.appendChild(item);
       });
 
-      const total = tasks.length;
-      const doneCount = tasks.filter((t) => t.done).length;
+      const total = state.tasks.length;
+      const doneCount = state.tasks.filter((t) => t.done).length;
       const pct = total === 0 ? 0 : Math.round((doneCount / total) * 100);
+      const is100 = total > 0 && doneCount === total;
 
       percentEl.textContent = `${pct}%`;
+      percentEl.classList.toggle("complete", is100);
       countEl.textContent = `${doneCount} of ${total} done`;
       barEl.style.width = `${pct}%`;
+
+      if (!is100) {
+        achCard.classList.remove("show");
+      } else if (state.unlockedToday && !achCard.classList.contains("show")) {
+        triggerAchievement(false);
+      }
     }
 
     document.getElementById("taskForm").addEventListener("submit", (e) => {
@@ -320,23 +570,38 @@
       const text = input.value.trim();
       if (!text) return;
 
-      tasks.push({
+      state.tasks.push({
         id: Date.now(),
         text,
         done: false
       });
       input.value = "";
-      saveTasks();
+      wasAlready100 = false;
+      saveState();
+      render();
+    });
+
+    document.getElementById("uncheckAllBtn").addEventListener("click", () => {
+      state.tasks = state.tasks.map((t) => ({ ...t, done: false }));
+      wasAlready100 = false;
+      saveState();
       render();
     });
 
     document.getElementById("resetBtn").addEventListener("click", () => {
-      tasks = JSON.parse(JSON.stringify(DEFAULT_TASKS));
-      saveTasks();
+      state.tasks = cloneDefaults();
+      wasAlready100 = false;
+      saveState();
       render();
     });
 
+    document.getElementById("replayAchBtn").addEventListener("click", () => {
+      triggerAchievement(false);
+    });
+
+    saveState();
     render();
   </script>
 </body>
 </html>
+
